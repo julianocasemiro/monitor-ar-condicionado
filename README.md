@@ -1,7 +1,7 @@
 # ❄️ Monitor de preços de ar-condicionado
 
 Bot que vigia páginas de produto em lojas online atrás de **ar-condicionado split inverter, só frio, 220V, 9.000 ou 12.000 BTUs**
-das marcas **Gree, Midea, Elgin, TCL, Agratto, Philco e LG**, dentro de um teto de preço. Roda de hora em hora e
+das marcas **Gree, Midea, Elgin, TCL, Agratto, Philco e LG**, dentro de um teto de preço (com tolerância de 10% para ofertas "quase no teto"). Roda de hora em hora e
 avisa pelo **Telegram** só quando há novidade (mais um resumo por dia); quando o mesmo
 modelo está muito mais barato numa loja do que em outra, cria um **evento no Google Agenda**.
 
@@ -13,7 +13,8 @@ responsável na web.
 
 ```mermaid
 flowchart LR
-    A[GitHub Actions<br/>cron de hora em hora] --> B[bot Python]
+    Z[Apps Script<br/>gatilho de 1 h] -->|API workflow_dispatch| A[GitHub Actions<br/>+ cron reserva 6 h]
+    A --> B[bot Python]
     B -->|JSON-LD das páginas<br/>de produto vigiadas| C[(Lojas)]
     B --> D[filtros + regras]
     D -->|só eventos +<br/>resumo diário| E[Telegram]
@@ -31,7 +32,7 @@ flowchart LR
 | `bot/filtros.py` | Decide se o anúncio é o aparelho certo (marca, inverter, BTU, só frio, 220V) |
 | `bot/regras.py` | Teto, regra do 12k, queda de preço, volta ao estoque, diferença entre lojas |
 | `bot/notificadores.py` | Telegram e webhook da agenda |
-| `bot/historico.py` | Memória entre execuções (`data/historico.json`) |
+| `bot/historico.py` | Memória entre execuções (`data/historico.json`, no ramo `dados`) |
 | `bot/main.py` | Orquestra tudo; modos `--simular`, `--diagnostico`, `--testar` |
 | `apps_script/Codigo.gs` | Web App que cria o evento no Google Agenda |
 | `.github/workflows/monitor.yml` | Execução agendada |

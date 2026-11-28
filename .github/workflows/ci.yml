@@ -5,8 +5,7 @@
 name: CI
 
 on:
-  push:
-    paths-ignore: ["data/**"]   # commits do histórico não precisam rodar testes
+  push:                         # o histórico mora no ramo "dados" e não passa por aqui
   pull_request:
 
 permissions:

@@ -83,7 +83,8 @@ def _oferta(loja, preco, btu=9000, modelo="m1", frete="gratis"):
 def test_regra_12k_e_teto_e_frete(cfg):
     ofertas = [_oferta("a", 2000), _oferta("b", 2100, btu=12000), _oferta("c", 1900, btu=12000),
                _oferta("d", 2600), _oferta("e", 1500, frete="pago")]
-    validas = regras.aplicar_regras_de_compra(ofertas, cfg["criterios"], [])
+    rigido = {**cfg["criterios"], "tolerancia_teto_percentual": 0}
+    validas = regras.aplicar_regras_de_compra(ofertas, rigido, [])
     assert [o.loja for o in validas] == ["c", "a"]   # 12k só se mais barato que o melhor 9k
 
 
@@ -312,3 +313,50 @@ def test_so_avisa_quando_ha_evento(cfg, monkeypatch, tmp_path):
     assert main.executar(mini) == 0 and len(enviadas) == 1    # 4ª: mesmo preço, não repete
     dados = historico.carregar()
     assert [p for _, p in dados["precos"]["https://x.com/p"]] == [2190.90, 1971.81]
+
+
+# ------------------------------------------------------------------ teto flexível (ADR-011)
+def test_separar_por_teto_marca_o_excesso():
+    dentro, quase = regras.separar_por_teto([_oferta("a", 2500), _oferta("b", 2669.90)], 2500)
+    assert [o.loja for o in dentro] == ["a"] and [o.loja for o in quase] == ["b"]
+    assert "🟡 R$ 169,90 acima do teto (6,8%)" in quase[0].avisos
+
+
+def test_tolerancia_do_teto(cfg):
+    crit = {**cfg["criterios"], "tolerancia_teto_percentual": 10, "exigir_frete_gratis": False}
+    sobram = regras.aplicar_regras_de_compra(
+        [_oferta("a", 2700), _oferta("b", 2760)], crit, [])
+    assert [o.loja for o in sobram] == ["a"]            # teto efetivo = 2.750
+    rigido = regras.aplicar_regras_de_compra(
+        [_oferta("a", 2700)], {**crit, "tolerancia_teto_percentual": 0}, [])
+    assert sobram and rigido == []
+
+
+def test_config_com_tolerancia_invalida(cfg):
+    ruim = {**cfg, "criterios": {**cfg["criterios"], "tolerancia_teto_percentual": "10"}}
+    with pytest.raises(main.ConfigInvalida, match="tolerancia_teto_percentual"):
+        main.validar_config(ruim)
+
+
+def test_queda_de_black_friday_quase_no_teto_avisa(cfg, monkeypatch, tmp_path):
+    """O caso real de 28/11: a Gree caiu de R$ 3.518,10 para R$ 2.669,90 (24%), R$ 169,90
+    acima do teto. Com o teto flexível, o alerta sai com o aviso 🟡."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("TELEGRAM_TOKEN", "t")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "c")
+    monkeypatch.setattr(regras, "resumo_diario_devido", lambda *a: False)
+    enviadas = []
+    monkeypatch.setattr(main.notificadores, "enviar_telegram", lambda t, c, msg: enviadas.append(msg))
+    with open(os.path.join(FIX, "pagina_produto.html"), encoding="utf-8") as f:
+        pagina = f.read()
+    estado = {"html": pagina.replace("2190.90", "3518.10")}
+    monkeypatch.setattr(ClienteEducado, "get", lambda self, url, **k: _RespostaFalsa(200, estado["html"]))
+    mini = {**cfg, "urls_vigiadas": [{"loja": "Gazin", "url": "https://x.com/gree",
+                                      "modelo": "gree-gtop-auto-9k-frio"}]}
+
+    assert main.executar(mini) == 0 and enviadas == []        # caro: só registra o preço
+    estado["html"] = pagina.replace("2190.90", "2669.90")
+    assert main.executar(mini) == 0
+    assert len(enviadas) == 1
+    assert "Caiu 24%" in enviadas[0] and "R$ 169,90 acima do teto" in enviadas[0]
+    assert "OFERTA NOVA" not in enviadas[0]                   # a mesma página não sai 2x

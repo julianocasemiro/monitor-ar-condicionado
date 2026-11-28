@@ -16,9 +16,19 @@ from . import historico
 FORTALEZA = timezone(timedelta(hours=-3))
 
 
+def teto_efetivo(criterios: dict) -> float:
+    """Teto + a tolerância ("quase no teto"). Ex.: 2.500 com 10% -> 2.750."""
+    return criterios["preco_maximo"] * (1 + criterios.get("tolerancia_teto_percentual", 0) / 100)
+
+
+def _reais(valor: float) -> str:
+    return "R$ " + f"{valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
 def aplicar_regras_de_compra(ofertas: list, criterios: dict, lojas_instalacao: list) -> list:
-    """Teto de preço, regra do 12k e regra de frete. Devolve as ofertas que sobram."""
-    teto = criterios["preco_maximo"]
+    """Teto (com a tolerância), regra do 12k e regra de frete. Devolve as ofertas que sobram;
+    use separar_por_teto() para saber quais estão dentro do teto e quais estão "quase"."""
+    teto = teto_efetivo(criterios)
     validas = [o for o in ofertas if o.disponivel and o.preco <= teto]
 
     if criterios.get("exigir_frete_gratis"):
@@ -41,6 +51,21 @@ def aplicar_regras_de_compra(ofertas: list, criterios: dict, lojas_instalacao: l
         validas = [o for o in validas
                    if o.btu != 12000 or melhor_9k is None or o.preco < melhor_9k]
     return sorted(validas, key=lambda o: o.preco)
+
+
+def separar_por_teto(ofertas: list, teto: float) -> tuple:
+    """Divide em (dentro do teto, quase no teto). As "quase" ganham um aviso com o quanto
+    passam do teto, para você decidir com o número na mão."""
+    dentro, quase = [], []
+    for o in ofertas:
+        if o.preco <= teto:
+            dentro.append(o)
+        else:
+            excesso = o.preco - teto
+            pct = f"{excesso / teto * 100:.1f}".replace(".", ",")
+            o.avisos.append(f"🟡 {_reais(excesso)} acima do teto ({pct}%)")
+            quase.append(o)
+    return dentro, quase
 
 
 def detectar_quedas(ofertas: list, dados: dict, queda_min_pct: float,

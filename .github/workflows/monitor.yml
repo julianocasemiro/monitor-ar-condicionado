@@ -6,10 +6,11 @@ name: Monitor de preços
 
 on:
   schedule:
-    # Cron em UTC. De hora em hora, no minuto 17 (Fortaleza = UTC-3, o minuto é o mesmo).
-    # Minuto 17 de propósito: na virada da hora o GitHub fica mais carregado e atrasa.
-    # O bot só manda mensagem quando há evento; o resumo completo sai 1x/dia (config.yaml).
-    - cron: "17 * * * *"
+    # Quem dispara de hora em hora é o Apps Script (apps_script/Disparador.gs, ADR-011):
+    # o cron do GitHub atrasa horas ou pula execuções em horário de pico.
+    # Este cron fica como REDE DE PROTEÇÃO: a cada 6 h, no minuto 47 (longe da virada da hora).
+    # Se o Apps Script parar (ex.: token expirado), o bot continua vivo, só que mais devagar.
+    - cron: "47 */6 * * *"
   workflow_dispatch:        # cria o botão "Run workflow" para rodar na mão
     inputs:
       modo:
@@ -56,13 +57,12 @@ jobs:
             codigo=$?
             # 2 = o ramo não existe. Qualquer outro código é erro de rede: para aqui.
             if [ "$codigo" -ne 2 ]; then exit "$codigo"; fi
-            echo "Ramo dados ainda não existe: criando a partir do histórico atual da main."
+            echo "Ramo dados ainda não existe: criando um histórico novo."
             git worktree add --detach .dados HEAD
             cd .dados
             git checkout --orphan dados
             git rm -rfq .
             mkdir -p data
-            if [ -f ../data/historico.json ]; then cp ../data/historico.json data/; fi
           fi
 
       - name: Rodar o bot

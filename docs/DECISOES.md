@@ -202,3 +202,36 @@ código (PAC9FB) aparece como "frio" num anúncio e "quente/frio" em outro.
 
 **Consequências.** Marca nova sozinha não traz oferta: o bot só vê as páginas da lista. Cada página nova
 precisa passar pelo modo diagnóstico, e cada `modelo` novo precisa do código conferido no fabricante.
+
+---
+
+## ADR-011 — Disparo pelo Apps Script, teto flexível e modelos conferidos
+
+**Contexto (medido em 26–28/11/2026).**
+- O cron do GitHub executou 4 de 6 agendamentos, com 3h40 a 6h20 de atraso; os das 06:17 sumiram.
+  As execuções manuais (`workflow_dispatch`) começaram na hora.
+- Na madrugada de Black Friday, a Gazin baixou a Elgin Eco Inverter II Connect de R$ 2.871,75 para
+  R$ 2.169,90 e a Gree G-Top Auto de R$ 3.518,10 para R$ 2.669,90 (−24% cada); em menos de 10 h os
+  preços voltaram. A Gree não gerou alerta: ficou R$ 169,90 acima do teto.
+- 7 de 14 páginas não tinham `modelo`, então o alerta 🔥 (diferença entre lojas) quase não funcionava.
+
+**Decisão.**
+- `apps_script/Disparador.gs`: gatilho de tempo do Google, a cada 1 h, chama a API
+  `POST /repos/{dono}/{repo}/actions/workflows/monitor.yml/dispatches` com um token *fine-grained*
+  (só este repositório, só "Actions: Read and write", com validade). Projeto Apps Script separado do
+  da agenda: cada um com a menor permissão possível.
+- O cron do GitHub vira **rede de proteção**, a cada 6 h. Execuções que coincidirem não se atrapalham
+  (`concurrency`) e os alertas não se repetem (chaves de alerta).
+- Teto flexível: `criterios.tolerancia_teto_percentual` (padrão 10). Ofertas até 10% acima do teto geram
+  os mesmos eventos, marcadas com 🟡 e o valor do excesso; no resumo, ficam numa seção separada.
+- `modelo` preenchido em 13 de 14 páginas, com o código lido na ficha técnica de cada uma. A da KaBuM
+  658141 fica sem modelo (a página mostra "Modelo: NULO"). Novo modelo: Midea AI AirVolution variante
+  CB (42EFVCB09M5 / 38TAVCB09M5), que a Gazin anuncia como "AI Springer Midea".
+- `data/historico.json` sai da `main` (e entra no `.gitignore`); a `main` passa a ser protegida por um
+  *ruleset* (PR obrigatório, CI verde obrigatório, sem force push, sem apagar).
+
+**Consequências.**
+- ✅ Horário confiável; o caso da Black Friday passa a gerar alerta.
+- ⚠️ Um segredo novo (token do GitHub) no Google, com validade: precisa ser renovado antes de vencer.
+  Se vencer, o bot continua pelo cron de 6 h, e o Apps Script registra as falhas.
+- ⚠️ A tolerância aumenta um pouco o volume de alertas. Para voltar ao teto rígido: `tolerancia_teto_percentual: 0`.

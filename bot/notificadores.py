@@ -64,7 +64,7 @@ def formatar_alertas(quedas, diferencas, retornos=(), novas=()) -> str:
 
 
 def formatar_resumo(validas, quedas, diferencas, bloqueios, nao_testadas,
-                    retornos=(), esgotadas=0, novas=(),
+                    retornos=(), esgotadas=0, novas=(), quase=(), tolerancia=0,
                     titulo="❄️ <b>Resumo diário — monitor de ar-condicionado</b>") -> str:
     """Resumo completo, enviado uma vez por dia (e na prévia do modo --simular)."""
     partes = [titulo]
@@ -74,6 +74,9 @@ def formatar_resumo(validas, quedas, diferencas, bloqueios, nao_testadas,
         partes += [formatar_oferta(o) for o in validas[:15]]
     else:
         partes.append("Nenhuma oferta dentro dos critérios agora.")
+    if quase:
+        partes.append(f"🟡 <b>{len(quase)} quase no teto</b> (até {tolerancia:g}% acima):")
+        partes += [formatar_oferta(o) for o in quase[:5]]
     if esgotadas:
         partes.append(f"⏸️ {esgotadas} página(s) vigiada(s) sem estoque agora — aviso quando voltarem.")
     if bloqueios:

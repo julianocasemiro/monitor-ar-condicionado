@@ -466,9 +466,9 @@ Para cada modo abaixo, **na ordem**:
 | 5 | `resumo_agora` | Produção, forçando o resumo | Resumo no Telegram + commit "chore(dados)..." no ramo `dados` |
 | 6 | `normal` | Produção | Mensagem só se houver evento |
 
-Depois disso, o bot roda **sozinho** de hora em hora, no minuto 17, podendo atrasar alguns minutos (o GitHub não garante o horário exato e, sob carga alta, pode até pular uma execução).
+Depois disso, o bot roda **sozinho** de hora em hora, disparado pelo Apps Script `apps_script/Disparador.gs` (ADR-011). O cron do próprio GitHub fica como reserva, a cada 6 horas, porque sozinho ele atrasa horas e pula execuções em horário de pico.
 
-**Frequência:** definida no `monitor.yml` (`"17 * * * *"` = de hora em hora). Não reduza abaixo de 1 hora sem
+**Frequência:** definida pelo gatilho do `Disparador.gs` (1 hora) e, como reserva, pelo cron do `monitor.yml` (6 horas). Não reduza abaixo de 1 hora sem
 rever o teto de requisições por loja: o User-Agent do bot promete "poucas consultas por dia", e isso precisa continuar verdadeiro.
 
 ---

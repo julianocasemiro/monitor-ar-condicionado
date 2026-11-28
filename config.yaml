@@ -21,6 +21,9 @@ criterios:
   exigir_so_frio: true           # descarta "quente e frio", "q/f" etc.
   voltagem: 220                  # descarta anúncios que digam 110V/127V sem citar 220V
   preco_maximo: 2500.00          # teto SÓ do aparelho, em reais
+  # Teto flexível: ofertas até X% ACIMA do teto também geram alerta, marcadas com 🟡 e o
+  # valor do excesso (ex.: 10 -> até R$ 2.750). Use 0 para teto rígido. Número, sem aspas.
+  tolerancia_teto_percentual: 10
   # Regra do 12k: seu quarto (3 m x 2,8 m = 8,4 m²) pede 9.000 BTU.
   # "somente_se_mais_barato_que_9k" -> só avisa 12k se ele custar MENOS que o melhor 9k da rodada.
   # Troque para "sempre" se quiser ver todo 12k abaixo do teto.
@@ -97,6 +100,12 @@ modelos:
     nome: "Midea AI Ecomaster Pro 9.000 BTUs Frio"
     btu: 9000
     codigos: ["42ezvcb09m5", "38ezvcb09m5"]
+  # Variante "CB" do AirVolution: códigos lidos na ficha técnica da Gazin e da Fast Shop
+  # em 28/11/2026 (a Gazin anuncia como "AI Springer Midea", mas o código é este).
+  - id: midea-ai-airvolution-9k-frio-vcb
+    nome: "Midea AI AirVolution 9.000 BTUs Frio (42EFVCB09M5)"
+    btu: 9000
+    codigos: ["42efvcb09m5", "38tavcb09m5"]
   - id: midea-ai-airvolution-9k-frio
     nome: "Midea AI Airvolution 9.000 BTUs Frio"
     btu: 9000
@@ -169,9 +178,13 @@ urls_vigiadas:
   # --- Fast Shop (marketplace: vários vendedores dentro da loja)
   - loja: "Fast Shop"
     url: "https://site.fastshop.com.br/ar-condicionado-split-hw-inverter-midea-ai-airvolution-9-000-btus-r-32-so-frio-220v-192725/p"
+    modelo: midea-ai-airvolution-9k-frio-vcb    # código conferido na ficha técnica da página (28/11/2026)
   # --- KaBuM
   - loja: "KaBuM"
     url: "https://www.kabum.com.br/produto/643061/ar-condicionado-inverter-gree-9000-btus-frio-220v-g-top-auto-r-32-wi-fi"
+    modelo: gree-gtop-auto-9k-frio    # código conferido na ficha técnica da página (28/11/2026)
+  # Sem modelo: a ficha técnica da KaBuM mostra "Modelo: NULO" e nenhum código GWC
+  # (conferido em 28/11/2026). Fica sem modelo até a loja corrigir a página.
   - loja: "KaBuM"
     url: "https://www.kabum.com.br/produto/658141/ar-condicionado-split-hi-wall-inverter-gree-9000-btus-frio-g-top-auto-inverter-b-220v"
   - loja: "KaBuM"
@@ -180,14 +193,19 @@ urls_vigiadas:
   # --- Gazin
   - loja: "Gazin"
     url: "https://www.gazin.com.br/produto/ar-condicionado-split-g-top-auto-inverter-9000-btus-wi-fi-gree-frio/8789/sem-cor/220-volts"
+    modelo: gree-gtop-auto-9k-frio    # código conferido na ficha técnica da página (28/11/2026)
   - loja: "Gazin"
     url: "https://www.gazin.com.br/produto/ar-condicionado-split-inverter-9000-btus-wi-fi-gree-frio/9667/sem-cor/220-volts"
+    modelo: gree-9k-frio-gwc09ata    # código conferido na ficha técnica da página (28/11/2026)
   - loja: "Gazin"
     url: "https://www.gazin.com.br/produto/ar-condicionado-9000-btus-eco-inverter-ii-connect-elgin-frio/9273/sem-cor/220-volts"
+    modelo: elgin-eco-ii-connect-9k-frio-wc    # código conferido na ficha técnica da página (28/11/2026)
   - loja: "Gazin"
     url: "https://www.gazin.com.br/produto/ar-condicionado-split-inverter-9000-btus-ai-ecomaster-springer-midea-frio/11067/sem-cor/220-volts"
+    modelo: midea-ai-airvolution-9k-frio-vcb    # código conferido na ficha técnica da página (28/11/2026)
   - loja: "Gazin"
     url: "https://www.gazin.com.br/produto/ar-condicionado-split-inverter-9000-btus-airvolution-springer-midea-frio/10258/sem-cor/220-volts"
+    modelo: midea-ai-airvolution-9k-frio    # código conferido na ficha técnica da página (28/11/2026)
   # --- Marcas novas (28/11/2026). A página da KaBuM mostra "Ciclo: Frio" e a evaporadora
   #     "Tac-09ctg2-int". Rode o modo diagnóstico para confirmar que ela é lida.
   - loja: "KaBuM"

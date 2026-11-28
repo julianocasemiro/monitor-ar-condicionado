@@ -7,3 +7,7 @@ __pycache__/
 # NUNCA versionar segredos locais
 .env
 *.secret
+
+# Histórico de preços: mora no ramo "dados" (ADR-009), nunca na main
+data/
+.dados/
