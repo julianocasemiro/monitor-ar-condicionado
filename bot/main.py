@@ -45,6 +45,10 @@ def validar_config(cfg: dict):
         if item.get("modelo") and item["modelo"] not in ids:
             raise ConfigInvalida(f"urls_vigiadas item {i}: modelo '{item['modelo']}' "
                                  "não existe na lista modelos")
+    tol = (cfg.get("criterios") or {}).get("tolerancia_teto_percentual", 0)
+    if not isinstance(tol, int | float) or not 0 <= tol <= 50:
+        raise ConfigInvalida("criterios.tolerancia_teto_percentual precisa ser um número de 0 a 50 "
+                             "(0 = teto rígido), sem aspas")
     notif = cfg.get("notificacoes") or {}
     hora = notif.get("resumo_diario_hora")
     if not isinstance(hora, int) or not 0 <= hora <= 23:
@@ -112,15 +116,18 @@ def executar(cfg: dict, simular: bool = False, forcar_resumo: bool = False) -> i
     log.info("Páginas lidas: %d | passaram nos filtros: %d | esgotadas: %d",
              len(brutas), len(aprovadas), esgotadas)
 
-    validas = regras.aplicar_regras_de_compra(aprovadas, crit,
-                                              cfg.get("lojas_com_instalacao_inclusa") or [])
-    urls_validas = {o.url for o in validas}
+    # "candidatas" = dentro do teto + "quase no teto" (tolerância do config.yaml).
+    # Todas geram eventos; no resumo, as "quase" aparecem numa seção separada.
+    candidatas = regras.aplicar_regras_de_compra(aprovadas, crit,
+                                                 cfg.get("lojas_com_instalacao_inclusa") or [])
+    validas, quase = regras.separar_por_teto(candidatas, crit["preco_maximo"])
+    urls_validas = {o.url for o in candidatas}
     al, notif = cfg["alertas"], cfg["notificacoes"]
 
     # ---------- eventos (cada um só é avisado uma vez: veja as "chaves" em regras.py)
-    quedas = regras.detectar_quedas(validas, dados, al["queda_percentual_minima"],
+    quedas = regras.detectar_quedas(candidatas, dados, al["queda_percentual_minima"],
                                     al.get("janela_queda_horas", 24))
-    retornos = regras.detectar_retornos_estoque(validas, dados)
+    retornos = regras.detectar_retornos_estoque(candidatas, dados)
     diferencas = [d for d in regras.detectar_diferencas(
                       [o for o in aprovadas if o.disponivel], dados,
                       al["diferenca_percentual_minima"], al["diferenca_reais_minima"])
@@ -128,7 +135,7 @@ def executar(cfg: dict, simular: bool = False, forcar_resumo: bool = False) -> i
     # Primeira execução no formato novo: as ofertas atuais são registradas em silêncio,
     # senão TODAS chegariam como "oferta nova" de uma vez.
     primeira_vez = "validas_vistas" not in dados
-    novas = [] if primeira_vez else regras.detectar_ofertas_novas(validas, dados)
+    novas = [] if primeira_vez else regras.detectar_ofertas_novas(candidatas, dados)
     ja_citadas = {e["oferta"].url for e in quedas + retornos}   # evita avisar 2x a mesma página
     novas = [n for n in novas if n["oferta"].url not in ja_citadas]
     tem_evento = bool(quedas or retornos or diferencas or novas)
@@ -144,7 +151,9 @@ def executar(cfg: dict, simular: bool = False, forcar_resumo: bool = False) -> i
     resumo_devido = forcar_resumo or regras.resumo_diario_devido(
         dados.get("ultimo_resumo", ""), notif["resumo_diario_hora"], agora_local)
     resumo = notificadores.formatar_resumo(validas, quedas, diferencas, falhas, nota,
-                                           retornos=retornos, esgotadas=esgotadas, novas=novas)
+                                           retornos=retornos, esgotadas=esgotadas, novas=novas,
+                                           quase=quase,
+                                           tolerancia=crit.get("tolerancia_teto_percentual", 0))
     if resumo_devido:
         mensagem, decisao = resumo, "resumo diário"
     elif tem_evento:
