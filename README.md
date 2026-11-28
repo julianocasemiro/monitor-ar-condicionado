@@ -1,13 +1,23 @@
 # ❄️ Monitor de preços de ar-condicionado
 
+**Apresentação do projeto / Project overview (PT · EN):**
+https://julianocasemiro.github.io/monitor-ar-condicionado/
+
+> **EN:** A Python bot on GitHub Actions that watches air-conditioner prices hourly, with no server
+> and no cost, and alerts on Telegram only when a deal matters. Built as an auditable system:
+> least privilege, secrets management, a blameless post-mortem, a tested branch ruleset and
+> every architecture decision recorded ([docs/DECISOES.md](docs/DECISOES.md)).
+
 Bot que vigia páginas de produto em lojas online atrás de **ar-condicionado split inverter, só frio, 220V, 9.000 ou 12.000 BTUs**
 das marcas **Gree, Midea, Elgin, TCL, Agratto, Philco e LG**, dentro de um teto de preço (com tolerância de 10% para ofertas "quase no teto"). Roda de hora em hora e
 avisa pelo **Telegram** só quando há novidade (mais um resumo por dia); quando o mesmo
 modelo está muito mais barato numa loja do que em outra, cria um **evento no Google Agenda**.
 
-Projeto pessoal de estudo de **DevOps**: agendamento com GitHub Actions, CI com testes automáticos,
-gestão de segredos, integração entre serviços (Telegram, Google Apps Script) e coleta de dados
-responsável na web.
+Projeto pessoal de estudo de **DevOps e segurança**: agendamento com GitHub Actions, CI com testes automáticos,
+gestão de segredos, controle de mudanças com ruleset, resposta a incidente documentada
+([docs/INCIDENTES.md](docs/INCIDENTES.md)), integração entre serviços (Telegram, Google Apps Script)
+e coleta de dados responsável na web. Código escrito em par com IA (Claude); requisitos, revisão
+de cada PR, operação e testes em produção conduzidos pelo autor.
 
 ## Arquitetura
 

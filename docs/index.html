@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de preços auditável — Juliano Casemiro</title>
+<meta name="description" content="Bot em Python no GitHub Actions que vigia preços de ar-condicionado com controles de segurança testados e documentados.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Monitor de preços auditável | An auditable price monitor">
+<meta property="og:description" content="Projeto de DevOps e segurança: Python, GitHub Actions e Apps Script, com cada controle documentado e testado. / DevOps and security project with every control documented and tested.">
+<meta property="og:url" content="https://julianocasemiro.github.io/monitor-ar-condicionado/">
+<meta property="og:image" content="https://julianocasemiro.github.io/monitor-ar-condicionado/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230B6E5F%22/%3E%3Cpath d=%22M3 5h10M3 8h7M3 11h10%22 stroke=%22%23F8FAF9%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schibsted-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fontes auto-hospedadas (licença SIL OFL 1.1, em fonts/): a página não chama nenhum servidor de terceiros. */
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+
+:root{
+  --gelo:#EEF2F1;      /* fundo: branco frio, do ar-condicionado */
+  --placa:#F8FAF9;     /* superfícies */
+  --tinta:#13242C;     /* texto principal */
+  --grafite:#56676E;   /* texto secundário */
+  --linha:#C6D1D0;     /* divisórias */
+  --selo:#0B6E5F;      /* verde-azulado de "verificado": evidência, links, foco */
+  --faixa:#DCE8E3;     /* faixa "quase no teto" */
+  --medida:68ch;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--gelo);color:var(--tinta);
+  font:400 1.0625rem/1.62 "Schibsted Grotesk",system-ui,sans-serif}
+a{color:var(--selo);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--selo);outline-offset:3px;border-radius:2px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+:not(pre)>code{overflow-wrap:anywhere}
+
+/* idioma: só a versão escolhida aparece (e o leitor de tela lê só ela) */
+html[data-lang="pt-BR"] body [lang="en"],
+html[data-lang="en"] body [lang="pt-BR"]{display:none}
+
+.casca{max-width:1040px;margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
+.texto{max-width:var(--medida)}
+
+/* topo */
+.topo{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.4rem 0;
+  border-bottom:1px solid var(--linha)}
+.autor{line-height:1.3}
+.autor b{display:block;font-weight:700}
+.autor span{color:var(--grafite);font-size:.92rem}
+.idiomas{display:flex;border:1px solid var(--linha);border-radius:999px;padding:3px;background:var(--placa)}
+.idiomas button{font:inherit;font-size:.88rem;font-weight:500;border:0;background:none;color:var(--grafite);
+  padding:.3rem .8rem;border-radius:999px;cursor:pointer}
+.idiomas button[aria-pressed="true"]{background:var(--tinta);color:var(--placa)}
+
+/* abertura */
+.abertura{padding:clamp(2.6rem,7vw,5rem) 0 1.5rem}
+h1{font-weight:800;font-size:clamp(2.1rem,5.4vw,3.6rem);line-height:1.04;letter-spacing:-.025em;
+  margin:0 0 1.2rem;max-width:17ch}
+.lead{font-size:clamp(1.08rem,1.6vw,1.22rem);color:var(--tinta);max-width:58ch;margin:0 0 1.8rem}
+.acoes{display:flex;flex-wrap:wrap;gap:.7rem}
+.botao{display:inline-block;padding:.75rem 1.15rem;border-radius:6px;font-weight:700;text-decoration:none;
+  border:1.5px solid var(--tinta)}
+.botao.cheio{background:var(--tinta);color:var(--placa)}
+.botao.vazio{color:var(--tinta)}
+.botao:hover{text-decoration:underline}
+
+/* o gráfico: a peça principal da página */
+.grafico{margin:3rem 0 1rem;background:var(--placa);border:1px solid var(--linha);border-radius:10px;
+  padding:clamp(.8rem,2.4vw,1.6rem)}
+.grafico svg{display:block;width:100%;height:auto}
+.rolar{overflow-x:auto}
+.dica{display:none;font-size:.85rem;color:var(--grafite);margin:.4rem 0 0}
+@media (max-width:620px){.rolar svg{min-width:600px}.dica{display:block}}
+.grafico figcaption{margin-top:1rem;color:var(--grafite);font-size:.95rem;max-width:var(--medida)}
+.legenda{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:.8rem;font-size:.88rem;color:var(--grafite);
+  list-style:none;padding:0}
+.legenda svg{display:inline-block;width:26px;height:12px;vertical-align:-1px;margin-right:.35rem}
+.eixo{font:500 15px "Schibsted Grotesk",sans-serif;fill:var(--grafite)}
+.rotulo{font:700 15px "Schibsted Grotesk",sans-serif;fill:var(--tinta)}
+.rotulo-selo{font:700 15px "Schibsted Grotesk",sans-serif;fill:var(--selo)}
+.atraso{stroke:var(--selo);stroke-width:2.5;stroke-dasharray:140;stroke-dashoffset:140;
+  animation:atrasar 1.4s ease-out .5s forwards}
+@keyframes atrasar{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.atraso{animation:none;stroke-dashoffset:0}}
+
+/* seções */
+section{padding:clamp(2.4rem,6vw,4rem) 0;border-top:1px solid var(--linha)}
+h2{font-weight:800;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.015em;line-height:1.15;margin:0 0 1rem;max-width:26ch}
+h3{font-weight:700;font-size:1.1rem;margin:1.6rem 0 .4rem}
+p{margin:0 0 1rem}
+.nota{color:var(--grafite);font-size:.93rem}
+
+/* fluxo da arquitetura */
+.fluxo{display:flex;flex-wrap:wrap;align-items:stretch;gap:.5rem;margin:1.6rem 0;padding:0;list-style:none}
+.fluxo li{flex:1 1 150px;background:var(--placa);border:1px solid var(--linha);border-radius:8px;padding:.8rem .9rem}
+.fluxo li b{display:block;font-size:.98rem}
+.fluxo li span{color:var(--grafite);font-size:.88rem;line-height:1.4;display:block;margin-top:.2rem}
+.fluxo li.chave{border-color:var(--selo);border-width:1.5px}
+
+/* registro de controles: o formato de quem audita */
+.registro{width:100%;border-collapse:collapse;margin:1.4rem 0 .8rem;font-size:.95rem}
+.registro th{text-align:left;font-weight:700;padding:.6rem .7rem;border-bottom:2px solid var(--tinta);vertical-align:bottom}
+.registro td{padding:.8rem .7rem;border-bottom:1px solid var(--linha);vertical-align:top}
+.registro td:first-child{font-weight:700;width:19%}
+.registro td:nth-child(3){width:20%}
+.registro td:last-child{width:15%;color:var(--grafite);white-space:nowrap}
+.rolagem{overflow-x:auto}
+@media (max-width:760px){
+  .registro thead{display:none}
+  .registro tr{display:block;border-bottom:1px solid var(--linha);padding:.8rem 0}
+  .registro td{display:block;border:0;padding:.15rem 0;width:auto!important}
+  .registro td:last-child{white-space:normal}
+  .registro td[data-r]::before{content:attr(data-r) ": ";font-weight:500;color:var(--grafite)}
+  html[data-lang="en"] .registro td[data-r-en]::before{content:attr(data-r-en) ": "}
+}
+
+/* evidências medidas */
+.medidas{list-style:none;padding:0;margin:1.4rem 0;display:grid;gap:1.1rem}
+.medidas li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1rem;align-items:baseline}
+.medidas li>div{min-width:0}
+.medidas time{font-weight:700;color:var(--selo);font-size:.92rem}
+.medidas p{margin:0}
+.medidas .entao{color:var(--grafite)}
+@media (max-width:560px){.medidas li{grid-template-columns:minmax(0,1fr);gap:.1rem}}
+
+pre.log{background:var(--tinta);color:#E7EEEC;padding:1rem 1.1rem;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;
+  line-height:1.5;margin:1rem 0 0;max-width:100%}
+pre.log .recusa{color:#9FD9CC}
+
+.decisoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.6rem 2.4rem;margin-top:1.4rem}
+.decisoes h3{margin-top:0}
+.decisoes p{margin:0;color:var(--tinta)}
+.decisoes .custo{color:var(--grafite);margin-top:.4rem;font-size:.95rem}
+
+.pilha{display:flex;flex-wrap:wrap;gap:.45rem;padding:0;margin:1rem 0 0;list-style:none}
+.pilha li{border:1px solid var(--linha);background:var(--placa);border-radius:999px;padding:.2rem .75rem;font-size:.9rem}
+
+footer{border-top:1px solid var(--linha);padding:2rem 0 3rem;color:var(--grafite);font-size:.92rem}
+footer nav{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-bottom:.8rem}
+@media print{.idiomas,.acoes{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="casca">
+
+<header class="topo">
+  <div class="autor">
+    <b>Juliano Casemiro</b>
+    <span lang="pt-BR">Analista de Infraestrutura e Segurança da Informação</span>
+    <span lang="en">Infrastructure and Information Security Analyst</span>
+  </div>
+  <div class="idiomas" role="group" aria-label="Idioma / Language">
+    <button type="button" data-escolha="pt-BR" aria-pressed="true">PT</button>
+    <button type="button" data-escolha="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main>
+<div class="abertura">
+  <h1 lang="pt-BR">Um monitor de preços construído como um sistema que pode ser auditado</h1>
+  <h1 lang="en">A price monitor built as a system that can be audited</h1>
+  <p class="lead" lang="pt-BR">Projeto pessoal de DevOps e segurança: um bot em Python que roda de hora em hora no GitHub Actions, sem servidor e sem custo, avisa no Telegram só quando uma oferta de ar-condicionado importa e deixa evidência de cada controle que aplica.</p>
+  <p class="lead" lang="en">A personal DevOps and security project: a Python bot that runs hourly on GitHub Actions, with no server and no cost, alerts on Telegram only when an air-conditioner deal matters, and leaves evidence for every control it applies.</p>
+  <div class="acoes">
+    <a class="botao cheio" href="https://github.com/julianocasemiro/monitor-ar-condicionado"><span lang="pt-BR">Ver o código no GitHub</span><span lang="en">View the code on GitHub</span></a>
+    <a class="botao vazio" href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/docs/DECISOES.md"><span lang="pt-BR">Ler as decisões de arquitetura</span><span lang="en">Read the architecture decisions</span></a>
+  </div>
+
+  <figure class="grafico">
+    <div class="rolar">
+    <svg viewBox="0 0 640 320" role="img" aria-labelledby="g-titulo g-desc">
+      <title id="g-titulo">Preços reais na Gazin, 25 a 28 de novembro de 2026 / Real prices at Gazin, Nov 25–28, 2026</title>
+      <desc id="g-desc">Elgin a R$ 2.871,75 e Gree a R$ 3.518,10 caem 24% na leitura de 28/11 às 00:22 e voltam ao preço anterior às 10:44. Das sete leituras agendadas pelo cron, três não aconteceram e quatro atrasaram de 3 a 6 horas.</desc>
+      <!-- grade e faixas -->
+      <rect x="70" y="130.8" width="555" height="29.2" fill="var(--faixa)"/>
+      <g stroke="var(--linha)" stroke-width="1">
+        <line x1="70" y1="218.3" x2="625" y2="218.3"/>
+        <line x1="70" y1="101.7" x2="625" y2="101.7"/>
+        <line x1="70" y1="43.3" x2="625" y2="43.3"/>
+        <line x1="79" y1="20" x2="79" y2="232"/>
+        <line x1="299" y1="20" x2="299" y2="232"/>
+        <line x1="519" y1="20" x2="519" y2="232"/>
+      </g>
+      <line x1="70" y1="160" x2="625" y2="160" stroke="var(--selo)" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <g class="eixo" text-anchor="end">
+        <text x="62" y="223">2.000</text><text x="62" y="165">2.500</text>
+        <text x="62" y="107">3.000</text><text x="62" y="48">3.500</text>
+      </g>
+      <g class="eixo">
+        <text x="84" y="252">26/11</text><text x="304" y="252">27/11</text><text x="524" y="252">28/11</text>
+      </g>
+      <text class="eixo" x="78" y="176" lang="pt-BR">teto R$ 2.500</text>
+      <text class="eixo" x="78" y="176" lang="en">ceiling R$ 2,500</text>
+      <text class="eixo" x="78" y="150" lang="pt-BR">quase no teto (+10%)</text>
+      <text class="eixo" x="78" y="150" lang="en">near the ceiling (+10%)</text>
+
+      <!-- séries: tracejado = preço desconhecido entre duas leituras -->
+      <polyline points="70,41.2 226.6,41.2 305.3,41.2 446.1,41.2 522.4,140.2 617.4,41.2" fill="none" stroke="var(--grafite)" stroke-width="2" stroke-dasharray="5 5"/>
+      <polyline points="70,116.6 226.6,116.6 305.3,116.6 446.1,116.6 522.4,198.5 617.4,116.6" fill="none" stroke="var(--tinta)" stroke-width="2.4" stroke-dasharray="5 5"/>
+      <g fill="var(--grafite)">
+        <circle cx="70" cy="41.2" r="4.5"/><circle cx="226.6" cy="41.2" r="4.5"/><circle cx="305.3" cy="41.2" r="4.5"/>
+        <circle cx="446.1" cy="41.2" r="4.5"/><circle cx="522.4" cy="140.2" r="5.5"/><circle cx="617.4" cy="41.2" r="4.5"/>
+      </g>
+      <g fill="var(--tinta)">
+        <circle cx="70" cy="116.6" r="4.5"/><circle cx="226.6" cy="116.6" r="4.5"/><circle cx="305.3" cy="116.6" r="4.5"/>
+        <circle cx="446.1" cy="116.6" r="4.5"/><circle cx="522.4" cy="198.5" r="5.5"/><circle cx="617.4" cy="116.6" r="4.5"/>
+      </g>
+      <text class="rotulo" x="78" y="34">Gree G-Top Auto</text>
+      <text class="rotulo" x="78" y="110">Elgin Eco Inverter II</text>
+      <text class="rotulo-selo" x="455" y="147" text-anchor="end">R$ 2.669,90 (−24%)</text>
+      <text class="rotulo-selo" x="510" y="214" text-anchor="end">R$ 2.169,90 (−24%)</text>
+
+      <!-- agenda do cron: traço = leitura agendada; × = nunca aconteceu; linha = atraso até a leitura real -->
+      <text class="eixo" x="62" y="290" text-anchor="end">cron</text>
+      <line x1="70" y1="285" x2="625" y2="285" stroke="var(--linha)"/>
+      <g stroke="var(--tinta)" stroke-width="2">
+        <line x1="191.6" y1="277" x2="191.6" y2="293"/><line x1="246.6" y1="277" x2="246.6" y2="293"/>
+        <line x1="411.6" y1="277" x2="411.6" y2="293"/><line x1="466.6" y1="277" x2="466.6" y2="293"/>
+      </g>
+      <g class="atraso">
+        <line x1="191.6" y1="285" x2="226.6" y2="285"/><line x1="246.6" y1="285" x2="305.3" y2="285"/>
+        <line x1="411.6" y1="285" x2="446.1" y2="285"/><line x1="466.6" y1="285" x2="522.4" y2="285"/>
+      </g>
+      <g fill="var(--selo)">
+        <circle cx="226.6" cy="285" r="4"/><circle cx="305.3" cy="285" r="4"/><circle cx="446.1" cy="285" r="4"/><circle cx="522.4" cy="285" r="4"/>
+      </g>
+      <g stroke="#9B2C2C" stroke-width="2.2">
+        <path d="M131.6 280 l10 10 M141.6 280 l-10 10"/>
+        <path d="M351.6 280 l10 10 M361.6 280 l-10 10"/>
+        <path d="M571.6 280 l10 10 M581.6 280 l-10 10"/>
+      </g>
+    </svg>
+    </div>
+    <p class="dica"><span lang="pt-BR">Arraste o gráfico para o lado para ver tudo.</span><span lang="en">Swipe the chart sideways to see all of it.</span></p>
+    <ul class="legenda">
+      <li><svg viewBox="0 0 26 12" aria-hidden="true"><circle cx="13" cy="6" r="4.5" fill="var(--tinta)"/></svg><span lang="pt-BR">leitura realizada</span><span lang="en">reading taken</span></li>
+      <li><svg viewBox="0 0 26 12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="var(--tinta)" stroke-width="2" stroke-dasharray="5 5"/></svg><span lang="pt-BR">preço desconhecido entre leituras</span><span lang="en">price unknown between readings</span></li>
+      <li><svg viewBox="0 0 26 12" aria-hidden="true"><line x1="3" y1="1" x2="3" y2="11" stroke="var(--tinta)" stroke-width="2"/><line x1="3" y1="6" x2="21" y2="6" stroke="var(--selo)" stroke-width="2.5"/><circle cx="21" cy="6" r="3.5" fill="var(--selo)"/></svg><span lang="pt-BR">leitura agendada e o atraso até acontecer</span><span lang="en">scheduled reading and its delay</span></li>
+      <li><svg viewBox="0 0 26 12" aria-hidden="true"><path d="M8 1 l10 10 M18 1 l-10 10" stroke="#9B2C2C" stroke-width="2"/></svg><span lang="pt-BR">leitura agendada que nunca aconteceu</span><span lang="en">scheduled reading that never ran</span></li>
+    </ul>
+    <figcaption>
+      <span lang="pt-BR">Preços reais lidos na Gazin entre 25 e 28/11/2026, madrugada de Black Friday. O bot viu as duas quedas de 24% uma única vez, às 00:22; às 10:44 os preços já tinham voltado. Na mesma janela, o agendador do GitHub pulou três das sete leituras e atrasou as outras de 3 a 6 horas. Este gráfico explica as principais mudanças do projeto.</span>
+      <span lang="en">Real prices read at Gazin between Nov 25 and 28, 2026, on Black Friday night. The bot saw both 24% drops exactly once, at 00:22; by 10:44 the prices were back. In the same window, GitHub's scheduler skipped three of seven readings and delayed the rest by 3 to 6 hours. This chart explains the project's main changes.</span>
+    </figcaption>
+  </figure>
+</div>
+
+<section aria-labelledby="s-problema">
+  <div class="texto">
+    <h2 id="s-problema"><span lang="pt-BR">O problema</span><span lang="en">The problem</span></h2>
+    <p lang="pt-BR">Eu precisava de um ar-condicionado split inverter de 9.000 BTUs, só frio, 220V, até R$ 2.500, com entrega em Fortaleza. Promoções assim podem durar uma madrugada. As restrições eram tão importantes quanto o produto: <b>nenhum servidor</b>, <b>nenhum custo</b> e <b>nenhuma tentativa de enganar</b> o firewall das lojas.</p>
+    <p lang="en">I needed a 9,000 BTU, cooling-only, 220V inverter split air conditioner under R$ 2,500, delivered in Fortaleza, Brazil. Deals like that can last a single night. The constraints mattered as much as the product: <b>no server</b>, <b>no cost</b>, and <b>no attempt to trick</b> the stores' firewalls.</p>
+  </div>
+  <h3><span lang="pt-BR">Como funciona</span><span lang="en">How it works</span></h3>
+  <ol class="fluxo">
+    <li><b>Google Apps Script</b><span lang="pt-BR">gatilho de 1 h chama a API do GitHub</span><span lang="en">a 1-hour trigger calls the GitHub API</span></li>
+    <li><b>GitHub Actions</b><span lang="pt-BR">máquina descartável; cron de reserva a cada 6 h</span><span lang="en">disposable runner; backup cron every 6 h</span></li>
+    <li class="chave"><b lang="pt-BR">Bot em Python</b><b lang="en">Python bot</b><span lang="pt-BR">lê o JSON-LD das páginas respeitando o robots.txt</span><span lang="en">reads product JSON-LD, respecting robots.txt</span></li>
+    <li><b lang="pt-BR">Filtros e regras</b><b lang="en">Filters and rules</b><span lang="pt-BR">modelo, teto e eventos contra o histórico</span><span lang="en">model, price ceiling and events vs. history</span></li>
+    <li><b>Telegram + Google Agenda</b><span lang="pt-BR">só eventos, e um resumo diário</span><span lang="en">events only, plus one daily summary</span></li>
+  </ol>
+  <p class="nota texto" lang="pt-BR">O histórico de preços fica num ramo Git separado (<code>dados</code>), gravado só quando algo muda. O ramo principal guarda só código e é protegido.</p>
+  <p class="nota texto" lang="en">Price history lives in a separate Git branch (<code>dados</code>), written only when something changes. The main branch holds code only and is protected.</p>
+</section>
+
+<section aria-labelledby="s-controles">
+  <div class="texto">
+    <h2 id="s-controles"><span lang="pt-BR">Controles de segurança, com evidência</span><span lang="en">Security controls, with evidence</span></h2>
+    <p lang="pt-BR">Tratei o projeto como trato um sistema em produção: cada controle tem uma forma verificável de provar que existe. A última coluna mostra o controle correspondente do Anexo A da ISO/IEC 27001:2022, como referência.</p>
+    <p lang="en">I treated the project the way I treat a production system: every control has a verifiable way to prove it exists. The last column shows the matching ISO/IEC 27001:2022 Annex A control, for reference.</p>
+  </div>
+  <div class="rolagem">
+  <table class="registro">
+    <thead><tr>
+      <th><span lang="pt-BR">Controle</span><span lang="en">Control</span></th>
+      <th><span lang="pt-BR">Como foi aplicado</span><span lang="en">How it was applied</span></th>
+      <th><span lang="pt-BR">Evidência</span><span lang="en">Evidence</span></th>
+      <th>ISO/IEC 27001</th>
+    </tr></thead>
+    <tbody>
+    <tr>
+      <td><span lang="pt-BR">Menor privilégio</span><span lang="en">Least privilege</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">O CI só lê o repositório. O token que dispara o bot alcança um único repositório, só a permissão de Actions, e vence em 90 dias.</span><span lang="en">CI can only read the repository. The token that triggers the bot reaches a single repository, Actions permission only, and expires in 90 days.</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/.github/workflows/ci.yml">ci.yml</a>, <a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/apps_script/Disparador.gs">Disparador.gs</a></td>
+      <td data-r="ISO">A.5.15, A.8.2</td>
+    </tr>
+    <tr>
+      <td><span lang="pt-BR">Gestão de segredos</span><span lang="en">Secrets management</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">Tokens só em GitHub Secrets e nas propriedades do Apps Script, mascarados nos logs. A URL do Telegram, que contém o token, nunca é registrada.</span><span lang="en">Tokens only in GitHub Secrets and Apps Script properties, masked in logs. The Telegram URL, which contains the token, is never logged.</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/bot/notificadores.py">notificadores.py</a></td>
+      <td data-r="ISO">A.5.17</td>
+    </tr>
+    <tr>
+      <td><span lang="pt-BR">Resposta a incidente</span><span lang="en">Incident response</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">Um token do Telegram apareceu no terminal durante a configuração. Foi revogado, o histórico do shell foi limpo e o processo mudou. Registrado num post-mortem sem culpados.</span><span lang="en">A Telegram token showed up in the terminal during setup. It was revoked, the shell history was cleaned and the procedure changed. Recorded in a blameless post-mortem.</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/docs/INCIDENTES.md">INCIDENTES.md</a></td>
+      <td data-r="ISO">A.5.26, A.5.27</td>
+    </tr>
+    <tr>
+      <td><span lang="pt-BR">Separação de funções</span><span lang="en">Segregation of duties</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">Dois projetos Apps Script: o que cria eventos na agenda não guarda o token do GitHub, e o que guarda o token não acessa a agenda.</span><span lang="en">Two Apps Script projects: the one that writes to the calendar doesn't hold the GitHub token, and the one holding the token can't reach the calendar.</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/tree/main/apps_script">apps_script/</a></td>
+      <td data-r="ISO">A.5.3</td>
+    </tr>
+    <tr>
+      <td><span lang="pt-BR">Gestão de mudanças</span><span lang="en">Change management</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">Ruleset na branch principal: pull request obrigatório, CI verde obrigatório, sem force push. Testado tentando o push proibido (log abaixo).</span><span lang="en">Ruleset on the main branch: pull request required, green CI required, no force push. Tested by attempting the forbidden push (log below).</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/rules">rules</a>, <a href="#s-medido">GH013</a></td>
+      <td data-r="ISO">A.8.32</td>
+    </tr>
+    <tr>
+      <td><span lang="pt-BR">Testes no desenvolvimento</span><span lang="en">Testing in development</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">56 testes automatizados e lint a cada pull request. Cada problema real encontrado em produção vira um teste de regressão.</span><span lang="en">56 automated tests and linting on every pull request. Every real problem found in production becomes a regression test.</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/tests/test_bot.py">test_bot.py</a></td>
+      <td data-r="ISO">A.8.25, A.8.29</td>
+    </tr>
+    <tr>
+      <td><span lang="pt-BR">Cadeia de suprimentos</span><span lang="en">Supply chain</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">Versões de ferramentas fixadas, atualizações revisadas pelo Dependabot e hash SHA-256 conferido antes de aplicar qualquer patch.</span><span lang="en">Pinned tool versions, updates reviewed through Dependabot, and SHA-256 hashes checked before applying any patch.</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/.github/dependabot.yml">dependabot.yml</a></td>
+      <td data-r="ISO">A.5.21, A.8.8</td>
+    </tr>
+    <tr>
+      <td><span lang="pt-BR">Monitoramento</span><span lang="en">Monitoring</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">Resumo diário como heartbeat, aviso de páginas que falham há 24 h, e falhas do disparador registradas no Apps Script.</span><span lang="en">A daily summary as a heartbeat, alerts for pages failing for 24 h, and trigger failures logged in Apps Script.</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/bot/main.py">main.py</a></td>
+      <td data-r="ISO">A.8.16</td>
+    </tr>
+    <tr>
+      <td><span lang="pt-BR">Coleta responsável</span><span lang="en">Responsible collection</span></td>
+      <td data-r="Como" data-r-en="How"><span lang="pt-BR">Respeita o robots.txt (RFC 9309), se identifica com um link para o código, espera 10 s entre pedidos e desiste da loja ao primeiro "não".</span><span lang="en">Respects robots.txt (RFC 9309), identifies itself with a link to the code, waits 10 s between requests and drops a store at the first "no".</span></td>
+      <td data-r="Evidência" data-r-en="Evidence"><a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/bot/http_educado.py">http_educado.py</a></td>
+      <td data-r="ISO">—</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="nota texto" lang="pt-BR">O mapeamento mostra o raciocínio de controle aplicado a um projeto pessoal. Não é uma declaração de conformidade nem de certificação.</p>
+  <p class="nota texto" lang="en">The mapping shows control reasoning applied to a personal project. It is not a statement of compliance or certification.</p>
+</section>
+
+<section aria-labelledby="s-medido-t" id="s-medido">
+  <div class="texto">
+    <h2 id="s-medido-t"><span lang="pt-BR">Medido, não suposto</span><span lang="en">Measured, not assumed</span></h2>
+    <p lang="pt-BR">As mudanças mais importantes vieram de dados de produção, não de opinião.</p>
+    <p lang="en">The most important changes came from production data, not opinion.</p>
+  </div>
+  <ol class="medidas texto">
+    <li><time datetime="2026-11-28">26–28/11</time>
+      <div><p lang="pt-BR">O cron do GitHub executou 4 de 6 leituras agendadas, com 3h40 a 6h20 de atraso.</p><p lang="en">GitHub's cron ran 4 of 6 scheduled readings, 3h40 to 6h20 late.</p>
+      <p class="entao" lang="pt-BR">Então: um gatilho do Apps Script passou a disparar o workflow pela API a cada hora, e o cron virou reserva.</p><p class="entao" lang="en">So: an Apps Script trigger now dispatches the workflow through the API every hour, and the cron became a backup.</p></div></li>
+    <li><time datetime="2026-11-28">28/11</time>
+      <div><p lang="pt-BR">Uma oferta caiu 24% e ficou R$ 169,90 acima do teto: com a regra rígida, ela seria invisível.</p><p lang="en">A deal dropped 24% and landed R$ 169.90 above the ceiling: with a hard limit, it would have been invisible.</p>
+      <p class="entao" lang="pt-BR">Então: teto com 10% de tolerância e um aviso explícito do excesso.</p><p class="entao" lang="en">So: a ceiling with 10% tolerance and an explicit note of the excess.</p></div></li>
+    <li><time datetime="2026-11-28">28/11</time>
+      <div><p lang="pt-BR">Metade das páginas não tinha modelo identificado, e uma loja anunciava como "Ecomaster" um aparelho cuja ficha técnica diz AirVolution.</p><p lang="en">Half of the pages had no identified model, and one store listed as "Ecomaster" a unit whose spec sheet says AirVolution.</p>
+      <p class="entao" lang="pt-BR">Então: modelo conferido na ficha técnica de 13 das 14 páginas. A 14ª ficou sem modelo, porque a loja informa "NULO".</p><p class="entao" lang="en">So: model verified against the spec sheet on 13 of 14 pages. The 14th has none, because the store lists "NULL".</p></div></li>
+    <li><time datetime="2026-11-28">28/11</time>
+      <div><p lang="pt-BR">Teste negativo da proteção da branch principal: um push direto, sem PR e sem CI.</p><p lang="en">Negative test of the main-branch protection: a direct push, with no PR and no CI.</p>
+      <pre class="log" aria-label="Saída do git push / git push output"><code>remote: error: GH013: Repository rule violations found for refs/heads/main.
+remote: - Changes must be made through a pull request.
+remote: - Required status check "testes" is expected.
+<span class="recusa"> ! [remote rejected] main -&gt; main (push declined due to repository rule violations)</span></code></pre></div></li>
+  </ol>
+</section>
+
+<section aria-labelledby="s-decisoes">
+  <div class="texto">
+    <h2 id="s-decisoes"><span lang="pt-BR">Decisões e o que custaram</span><span lang="en">Decisions and their trade-offs</span></h2>
+    <p lang="pt-BR">Cada decisão está registrada como um ADR (registro de decisão de arquitetura), com as alternativas descartadas.</p>
+    <p lang="en">Each decision is recorded as an ADR (architecture decision record), including the rejected alternatives.</p>
+  </div>
+  <div class="decisoes">
+    <div>
+      <h3><span lang="pt-BR">Educado, não furtivo</span><span lang="en">Polite, not stealthy</span></h3>
+      <p lang="pt-BR">O bot se identifica e aceita a recusa das lojas, em vez de se disfarçar de navegador.</p><p lang="en">The bot identifies itself and accepts a store's refusal instead of posing as a browser.</p>
+      <p class="custo" lang="pt-BR">Custo: perdi a busca automática nos catálogos, que as lojas bloquearam.</p><p class="custo" lang="en">Cost: no automatic catalog search, which the stores blocked.</p>
+    </div>
+    <div>
+      <h3><span lang="pt-BR">Estado no Git, não num banco</span><span lang="en">State in Git, not a database</span></h3>
+      <p lang="pt-BR">O histórico é um JSON num ramo próprio: zero infraestrutura e trilha de auditoria completa.</p><p lang="en">History is a JSON file in its own branch: zero infrastructure and a full audit trail.</p>
+      <p class="custo" lang="pt-BR">Custo: não escala para milhares de produtos.</p><p class="custo" lang="en">Cost: it won't scale to thousands of products.</p>
+    </div>
+    <div>
+      <h3><span lang="pt-BR">Avisar só por evento</span><span lang="en">Alert on events only</span></h3>
+      <p lang="pt-BR">Mensagem só quando o preço cai, volta ao estoque ou surge oferta nova, mais um resumo diário que prova que o bot está vivo.</p><p lang="en">A message only when a price drops, stock returns or a new deal appears, plus a daily summary that proves the bot is alive.</p>
+      <p class="custo" lang="pt-BR">Custo: mais estado para guardar e mais regras para testar.</p><p class="custo" lang="en">Cost: more state to keep and more rules to test.</p>
+    </div>
+    <div>
+      <h3><span lang="pt-BR">Redundância no agendamento</span><span lang="en">Redundant scheduling</span></h3>
+      <p lang="pt-BR">Disparo pela API a cada hora, com o cron do GitHub de reserva a cada 6 h.</p><p lang="en">Hourly dispatch through the API, with GitHub's cron as a 6-hour backup.</p>
+      <p class="custo" lang="pt-BR">Custo: um segredo a mais, que precisa ser renovado.</p><p class="custo" lang="en">Cost: one more secret, which has to be renewed.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s-como">
+  <div class="texto">
+    <h2 id="s-como"><span lang="pt-BR">Como foi feito</span><span lang="en">How it was built</span></h2>
+    <p lang="pt-BR">Desenvolvi este projeto em par com uma IA (Claude), que escreveu a maior parte do código. Eu defini os requisitos e os critérios, revisei e aprovei cada mudança por pull request, operei o bot em produção e conduzi os testes e a resposta ao incidente. Documentei cada decisão para conseguir explicar, e defender, qualquer parte do sistema.</p>
+    <p lang="en">I built this project pairing with an AI (Claude), which wrote most of the code. I defined the requirements and criteria, reviewed and approved every change through pull requests, ran the bot in production, and led the testing and the incident response. I documented every decision so I can explain, and defend, any part of the system.</p>
+    <ul class="pilha" aria-label="Tecnologias / Stack">
+      <li>Python 3.12</li><li>GitHub Actions</li><li>Google Apps Script</li><li>Telegram Bot API</li>
+      <li>pytest</li><li>ruff</li><li>Git</li><li>JSON-LD / schema.org</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <nav aria-label="Links">
+    <a href="https://github.com/julianocasemiro/monitor-ar-condicionado"><span lang="pt-BR">Repositório</span><span lang="en">Repository</span></a>
+    <a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/docs/DECISOES.md"><span lang="pt-BR">Decisões (ADRs)</span><span lang="en">Decisions (ADRs)</span></a>
+    <a href="https://github.com/julianocasemiro/monitor-ar-condicionado/blob/main/docs/INCIDENTES.md"><span lang="pt-BR">Post-mortem</span><span lang="en">Post-mortem</span></a>
+    <a href="https://github.com/julianocasemiro">GitHub</a>
+  </nav>
+  <p lang="pt-BR">Página estática, sem cookies e sem rastreadores. As fontes são servidas daqui mesmo.</p>
+  <p lang="en">Static page, no cookies and no trackers. Fonts are served from this site.</p>
+</footer>
+
+</div>
+<script>
+// Idioma: ?lang=en no link tem prioridade; depois a escolha salva; depois o idioma do navegador.
+(function () {
+  var raiz = document.documentElement;
+  var titulos = {
+    "pt-BR": "Monitor de preços auditável — Juliano Casemiro",
+    "en": "An auditable price monitor — Juliano Casemiro"
+  };
+  function aplicar(idioma) {
+    raiz.setAttribute("data-lang", idioma);
+    raiz.setAttribute("lang", idioma);
+    document.title = titulos[idioma];
+    document.querySelectorAll("[data-escolha]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-escolha") === idioma));
+    });
+  }
+  var pedido = new URLSearchParams(location.search).get("lang");
+  var salvo = null;
+  try { salvo = localStorage.getItem("idioma"); } catch (e) {}
+  var inicial = pedido === "en" || pedido === "pt" ? (pedido === "en" ? "en" : "pt-BR")
+              : salvo || (/^pt/i.test(navigator.language || "") ? "pt-BR" : "en");
+  aplicar(inicial);
+  document.querySelectorAll("[data-escolha]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var idioma = b.getAttribute("data-escolha");
+      aplicar(idioma);
+      try { localStorage.setItem("idioma", idioma); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>
