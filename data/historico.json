@@ -19,7 +19,7 @@
   "https://www.kabum.com.br/produto/651120/ar-condicionado-split-inverter-9000-btus-tcl-t-pro-2-0-high-wall-so-frio-tac-09ctg2-inv-220v": true,
   "https://www.kabum.com.br/produto/658141/ar-condicionado-split-hi-wall-inverter-gree-9000-btus-frio-g-top-auto-inverter-b-220v": false,
   "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea-1777/p": false,
-  "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea/p": true,
+  "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea/p": false,
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-ai-airvolution-frio-midea-1/p": false,
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-inverter-ai-ecomaster-pro-frio-midea/p": false
  },
@@ -147,6 +147,10 @@
    [
     "2026-11-30T03:00:45+00:00",
     2871.75
+   ],
+   [
+    "2026-12-01T19:01:03+00:00",
+    2169.9
    ]
   ],
   "https://www.gazin.com.br/produto/ar-condicionado-split-g-top-auto-inverter-9000-btus-wi-fi-gree-frio/8789/sem-cor/220-volts": [
@@ -221,6 +225,10 @@
    [
     "2026-11-30T03:00:45+00:00",
     3518.1
+   ],
+   [
+    "2026-12-01T19:01:03+00:00",
+    2669.9
    ]
   ],
   "https://www.gazin.com.br/produto/ar-condicionado-split-inverter-9000-btus-ai-ecomaster-springer-midea-frio/11067/sem-cor/220-volts": [
@@ -337,6 +345,10 @@
    [
     "2026-11-28T13:44:53+00:00",
     2886.89
+   ],
+   [
+    "2026-12-01T19:01:03+00:00",
+    2999.0
    ]
   ],
   "https://www.kabum.com.br/produto/658141/ar-condicionado-split-hi-wall-inverter-gree-9000-btus-frio-g-top-auto-inverter-b-220v": [
@@ -415,6 +427,10 @@
    [
     "2026-11-28T03:22:39+00:00",
     2079.0
+   ],
+   [
+    "2026-12-01T19:01:03+00:00",
+    2188.42
    ]
   ],
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-ai-airvolution-frio-midea-1/p": [
