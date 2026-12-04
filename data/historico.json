@@ -22,7 +22,7 @@
   "https://www.kabum.com.br/produto/643061/ar-condicionado-inverter-gree-9000-btus-frio-220v-g-top-auto-r-32-wi-fi": false,
   "https://www.kabum.com.br/produto/651120/ar-condicionado-split-inverter-9000-btus-tcl-t-pro-2-0-high-wall-so-frio-tac-09ctg2-inv-220v": true,
   "https://www.kabum.com.br/produto/658141/ar-condicionado-split-hi-wall-inverter-gree-9000-btus-frio-g-top-auto-inverter-b-220v": false,
-  "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea-1777/p": false,
+  "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea-1777/p": true,
   "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea/p": true,
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-ai-airvolution-frio-midea-1/p": false,
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-inverter-ai-ecomaster-pro-frio-midea/p": false
@@ -577,6 +577,10 @@
    [
     "2026-12-04T09:00:48+00:00",
     2349.0
+   ],
+   [
+    "2026-12-04T10:00:48+00:00",
+    2231.55
    ]
   ],
   "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea/p": [
