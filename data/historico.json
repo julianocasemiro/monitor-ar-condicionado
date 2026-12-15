@@ -1,6 +1,5 @@
 {
  "alertas_enviados": {
-  "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1819|2026-12-08": "2026-12-08T03:00:47+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1928|2026-12-08": "2026-12-08T19:00:55+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1928|2026-12-09": "2026-12-09T03:01:00+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-09": "2026-12-09T19:00:58+00:00",
@@ -9,6 +8,7 @@
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-12": "2026-12-12T03:01:00+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-13": "2026-12-13T03:00:54+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-14": "2026-12-14T03:00:46+00:00",
+  "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-15": "2026-12-15T03:00:59+00:00",
   "estoque|https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea-1777/p|2026-12-10": "2026-12-10T22:00:57+00:00",
   "queda|https://www.gazin.com.br/produto/ar-condicionado-9000-btus-eco-inverter-ii-connect-elgin-frio/9273/sem-cor/220-volts|2170": "2026-12-12T15:01:04+00:00",
   "queda|https://www.gazin.com.br/produto/ar-condicionado-split-g-top-auto-inverter-9000-btus-wi-fi-gree-frio/8789/sem-cor/220-volts|2670": "2026-12-13T22:00:56+00:00"
@@ -473,6 +473,10 @@
    [
     "2026-12-15T01:00:47+00:00",
     2871.75
+   ],
+   [
+    "2026-12-15T03:00:59+00:00",
+    2169.9
    ]
   ],
   "https://www.gazin.com.br/produto/ar-condicionado-split-g-top-auto-inverter-9000-btus-wi-fi-gree-frio/8789/sem-cor/220-volts": [
@@ -819,6 +823,10 @@
    [
     "2026-12-15T01:00:47+00:00",
     3518.1
+   ],
+   [
+    "2026-12-15T03:00:59+00:00",
+    2669.9
    ]
   ],
   "https://www.gazin.com.br/produto/ar-condicionado-split-inverter-9000-btus-ai-ecomaster-springer-midea-frio/11067/sem-cor/220-volts": [
