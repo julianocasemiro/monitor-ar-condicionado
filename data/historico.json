@@ -1,6 +1,5 @@
 {
  "alertas_enviados": {
-  "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-09": "2026-12-09T19:00:58+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-10": "2026-12-10T03:00:46+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-11": "2026-12-11T03:00:54+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|1946|2026-12-12": "2026-12-12T03:01:00+00:00",
@@ -25,7 +24,7 @@
   "https://www.kabum.com.br/produto/643061/ar-condicionado-inverter-gree-9000-btus-frio-220v-g-top-auto-r-32-wi-fi": false,
   "https://www.kabum.com.br/produto/651120/ar-condicionado-split-inverter-9000-btus-tcl-t-pro-2-0-high-wall-so-frio-tac-09ctg2-inv-220v": true,
   "https://www.kabum.com.br/produto/658141/ar-condicionado-split-hi-wall-inverter-gree-9000-btus-frio-g-top-auto-inverter-b-220v": false,
-  "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea-1777/p": false,
+  "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea-1777/p": true,
   "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea/p": true,
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-ai-airvolution-frio-midea-1/p": false,
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-inverter-ai-ecomaster-pro-frio-midea/p": false
@@ -530,6 +529,10 @@
    [
     "2026-12-16T16:00:45+00:00",
     2871.75
+   ],
+   [
+    "2026-12-16T19:01:01+00:00",
+    2169.9
    ]
   ],
   "https://www.gazin.com.br/produto/ar-condicionado-split-g-top-auto-inverter-9000-btus-wi-fi-gree-frio/8789/sem-cor/220-volts": [
@@ -916,6 +919,10 @@
    [
     "2026-12-16T01:00:43+00:00",
     3518.1
+   ],
+   [
+    "2026-12-16T19:01:01+00:00",
+    2669.9
    ]
   ],
   "https://www.gazin.com.br/produto/ar-condicionado-split-inverter-9000-btus-ai-ecomaster-springer-midea-frio/11067/sem-cor/220-volts": [
@@ -1168,6 +1175,10 @@
    [
     "2026-12-16T17:01:13+00:00",
     2188.42
+   ],
+   [
+    "2026-12-16T19:01:01+00:00",
+    2079.0
    ]
   ],
   "https://www.midea.com.br/ar-condicionado-9000-btus-inverter-ai-ecomaster-frio-midea/p": [
