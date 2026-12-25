@@ -30,7 +30,9 @@
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-ai-airvolution-frio-midea-1/p": false,
   "https://www.midea.com.br/ar-condicionado-split-9000-btus-inverter-ai-ecomaster-pro-frio-midea/p": false
  },
- "falhas_desde": {},
+ "falhas_desde": {
+  "https://www.gazin.com.br/produto/ar-condicionado-9000-btus-eco-inverter-ii-connect-elgin-frio/9273/sem-cor/220-volts": "2026-12-25T23:02:00+00:00"
+ },
  "precos": {
   "https://site.fastshop.com.br/ar-condicionado-split-hw-inverter-midea-ai-airvolution-9-000-btus-r-32-so-frio-220v-192725/p": [
    [
