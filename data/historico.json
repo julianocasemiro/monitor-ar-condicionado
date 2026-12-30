@@ -1,6 +1,5 @@
 {
  "alertas_enviados": {
-  "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|2001|2026-12-23": "2026-12-23T20:01:27+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|2001|2026-12-24": "2026-12-24T03:01:39+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|2001|2026-12-25": "2026-12-25T03:01:13+00:00",
   "dif|midea-ai-airvolution-9k-frio-vcb|Fast Shop|2001|2026-12-26": "2026-12-26T03:01:18+00:00",
@@ -138,6 +137,10 @@
    [
     "2026-12-29T16:01:12+00:00",
     2271.8
+   ],
+   [
+    "2026-12-30T21:00:50+00:00",
+    2343.14
    ]
   ],
   "https://www.gazin.com.br/produto/ar-condicionado-9000-btus-eco-inverter-ii-connect-elgin-frio/9273/sem-cor/220-volts": [
@@ -1823,7 +1826,7 @@
    ]
   ]
  },
- "ultimo_resumo": "2026-12-29",
+ "ultimo_resumo": "2026-12-30",
  "validas_vistas": {
   "https://site.fastshop.com.br/ar-condicionado-split-hw-inverter-midea-ai-airvolution-9-000-btus-r-32-so-frio-220v-192725/p": "2026-11-28T13:44:53+00:00",
   "https://www.gazin.com.br/produto/ar-condicionado-9000-btus-eco-inverter-ii-connect-elgin-frio/9273/sem-cor/220-volts": "2026-11-28T19:00:56+00:00",
