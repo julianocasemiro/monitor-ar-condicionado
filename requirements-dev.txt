@@ -2,4 +2,4 @@
 # Versoes FIXAS (==): PC e GitHub Actions usam exatamente as mesmas ferramentas.
 # O Dependabot abre um pedido de atualizacao quando sair versao nova.
 pytest==9.2.0
-ruff==0.17.6
+ruff==0.17.8
